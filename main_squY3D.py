@@ -33,7 +33,6 @@ from pyface.qt import QtGui, QtCore
 import warnings
 warnings.filterwarnings('ignore')
 #End of code
-
 config = {
     "font.family": 'serif',
     "mathtext.fontset": 'stix',
@@ -44,19 +43,16 @@ rcParams.update(config)
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(1400,550)
         icon = QtGui.QIcon()
         icon.addPixmap(QtGui.QPixmap("../r2 (2)/ico.png"), QtGui.QIcon.Normal, QtGui.QIcon.Off)
         MainWindow.setWindowIcon(icon)
         self.centralwidget = QtWidgets.QWidget(MainWindow)
         self.centralwidget.setObjectName("centralwidget")
         self.line = QtWidgets.QFrame(self.centralwidget)
-        self.line.setGeometry(QtCore.QRect(1150, 10, 31, 511))
         self.line.setFrameShape(QtWidgets.QFrame.VLine)
         self.line.setFrameShadow(QtWidgets.QFrame.Sunken)
         self.line.setObjectName("line")
         self.horizontalLayoutWidget_2 = QtWidgets.QWidget(self.centralwidget)
-        self.horizontalLayoutWidget_2.setGeometry(QtCore.QRect(1170, 110, 221, 31))
         self.horizontalLayoutWidget_2.setObjectName("horizontalLayoutWidget_2")
         self.horizontalLayout_2 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget_2)
         self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
@@ -69,36 +65,27 @@ class Ui_MainWindow(object):
         self.lineEdit.setObjectName("lineEdit")
         self.horizontalLayout_2.addWidget(self.lineEdit)
         self.horizontalLayoutWidget_3 = QtWidgets.QWidget(self.centralwidget)
-        self.horizontalLayoutWidget_3.setGeometry(QtCore.QRect(1170, 200, 221, 31))
         self.horizontalLayoutWidget_3.setObjectName("horizontalLayoutWidget_3")
         self.horizontalLayout_3 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget_3)
         self.horizontalLayout_3.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayout_3.setObjectName("horizontalLayout_3")
         self.label_4 = QtWidgets.QLabel(self.horizontalLayoutWidget_3)
         self.label_4.setObjectName("label_4")
-
         self.horizontalLayout_3.addWidget(self.label_4)
         self.lineEdit_2 = QtWidgets.QLineEdit(self.horizontalLayoutWidget_3)
         self.lineEdit_2.setMaximumSize(QtCore.QSize(243, 16777215))
         self.lineEdit_2.setObjectName("lineEdit_2")
         self.horizontalLayout_3.addWidget(self.lineEdit_2)
         self.pushButton = QtWidgets.QPushButton(self.centralwidget)
-        self.pushButton.setGeometry(QtCore.QRect(1170, 340, 221, 41))
         self.pushButton.setObjectName("pushButton")
         self.gridLayoutWidget = QtWidgets.QWidget(self.centralwidget)
-        self.gridLayoutWidget.setGeometry(QtCore.QRect(10, 20, 1141, 491))
         self.gridLayoutWidget.setObjectName("gridLayoutWidget")
         self.gridLayout = QtWidgets.QGridLayout(self.gridLayoutWidget)
         self.gridLayout.setContentsMargins(0, 0, 0, 0)
         self.gridLayout.setObjectName("gridLayout")
-        self.widget = QtWidgets.QWidget(self.centralwidget)
-        self.widget.setGeometry(QtCore.QRect(-310, 20, 521, 16))
-        self.widget.setObjectName("widget")
         MainWindow.setCentralWidget(self.centralwidget)
-
         self.retranslateUi(MainWindow)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
-
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "Y², Square of Y"))
@@ -108,59 +95,31 @@ class Ui_MainWindow(object):
 
 class RunThread(QThread):
     msg = pyqtSignal(str)
-
     def __init__(self, m, l, ):
         super(RunThread, self).__init__()
         self.l = l
         self.m = m
-        # self.planexyz = planexyz
-        # a0 = 5.291772108e-11
-        # self.A = np.sqrt(
-        #     ((2 * l + 1) * factorial(l - abs(m))) / (4 * np.pi * factorial(l + abs(m))))  # Normalization constant
-        # self.r = np.linspace(0.0, a0 * (5 * self.n ** 1.65), 181)
-        # self.mlab = mlab
-        # self.plt.axes.clear()
-
     def run(self):
         self.sph_harm()
-
     def sph_harm(self):
         mlab.clf(figure=None)
         phi, theta = np.mgrid[0:2 * np.pi:GRID_3D*1j, 0:np.pi:GRID_3D*1j]
-
         s=calc_Y(theta,phi,self.l, self.m)
-
         x, y, z = sph2cart(s * s, theta, phi)
-
-        #If l=0, there is only one value in the actual result s, so it needs to be processed into an array
-        #print(s)
         if self.l == 0:
             arr = np.ones((GRID_3D, GRID_3D), dtype=float)
             s = arr * s
-			
-		#After s / abs(s), only red and blue colors remain
         mlab.mesh(x, y, z, scalars=s / abs(s))
         mlab.show()
 
 class Visualization(HasTraits):
     scene = Instance(MlabSceneModel, ())
-
     @on_trait_change('scene.activated')
     def update_plot(self):
-        # This function is called when the view is opened. We don't
-        # populate the scene when the view is not yet open, as some
-        # VTK features require a GLContext.
-        # We can do normal mlab calls on the embedded scene.
-
-        # self.scene.mlab.pipeline.surface(self.scene.mlab.pipeline.open("cylinder.vtk"))
-        # self.scene.mlab.test_mesh()
         pass
-
-    # the layout of the dialog screated
     view = View(Item('scene', editor=SceneEditor(scene_class=MayaviScene),
                      height=200, width=300, show_label=False),
-                resizable=True  # We need this to resize with the parent widget
-                )
+                resizable=True)
 
 class MayaviQWidget(QtGui.QWidget):
     def __init__(self, parent=None):
@@ -169,72 +128,98 @@ class MayaviQWidget(QtGui.QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.visualization = Visualization()
+        self.visualization.scene.scene.anti_aliasing_frames = 8
         self.ui = self.visualization.edit_traits(parent=self, kind='subpanel').control
         layout.addWidget(self.ui)
         self.ui.setParent(self)
+        self.setMinimumSize(700, 400)
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self, parent=None):
         super(MainWindow, self).__init__(parent)
         self.setupUi(self)
-        # QApplication.setStyle(QStyleFactory.create('Fusion'))
-        self.lineEdit.setPlaceholderText("Non-negative integer")
+        self.resize(1400, 600)
+        self.update_layout()
+        self.lineEdit.setPlaceholderText("Non‑negative integer")
         self.lineEdit_2.setPlaceholderText("Integer")
         self.mayavi_widget = MayaviQWidget()
         self.gridLayout.addWidget(self.mayavi_widget)
         self.pushButton.clicked.connect(self.start_counting)
 
+    def resizeEvent(self, event: QResizeEvent):
+        super().resizeEvent(event)
+        self.update_layout()
+
+    def update_layout(self):
+        width = self.width()
+        height = self.height()
+        margin = 10
+        panel_width = 221
+        panel_x = width - panel_width - margin - 10
+
+        canvas_left = margin
+        canvas_top = margin
+        canvas_width = panel_x - margin - 20
+        canvas_height = height - margin * 2
+        if canvas_width < 400:
+            canvas_width = 400
+        if canvas_height < 300:
+            canvas_height = 300
+
+        self.gridLayoutWidget.setGeometry(QtCore.QRect(canvas_left, canvas_top, canvas_width, canvas_height))
+        self.gridLayoutWidget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.gridLayout.setColumnStretch(0, 1)
+        self.gridLayout.setRowStretch(0, 1)
+
+        line_x = panel_x - 30
+        self.line.setGeometry(QtCore.QRect(line_x, canvas_top, 31, canvas_height))
+
+        control_top = 110
+        self.horizontalLayoutWidget_2.setGeometry(QtCore.QRect(panel_x, control_top, panel_width, 31))
+        self.horizontalLayoutWidget_3.setGeometry(QtCore.QRect(panel_x, control_top + 90, panel_width, 31))
+        self.pushButton.setGeometry(QtCore.QRect(panel_x, control_top + 230, panel_width, 41))
+
     def start_counting(self):
         self.validationNLM()
-
     def validationNLM(self):
-        n = 0
         l = 0
         m = 0
         s = True
-		#Check if l is an integer; if not, report error
         try:
             l = int(self.lineEdit.text())
         except:
             self.msg('Prompt: (l) must be an integer')
             s = False
-
-		#Check if l is less than 0; if yes, report error
         if s == True:
             if (l < 0):
                 self.msg('Prompt: (l) must be greater than or equal to 0')
                 s = False
-		#Check if m is an integer; if not, report error
         if s == True:
             try:
                 m = int(self.lineEdit_2.text())
             except:
                 self.msg('Prompt: (m) must be an integer')
                 s = False
-		#Check if m is within the valid range; if not, report error
         if s == True:
             if (m > l) or (m < -l):
                 self.msg('Prompt: m should be in the range [-l, l]')
                 s = False
-		#Validation completed, output parameters and start running
         if s == True:
-            print(l)
-            print(m)
+            print("l =", l)
+            print("m =", m)
             run = RunThread(m, l)
             run.run()
-
     def msg(self, msg):
         QMessageBox.about(self, "Error", msg)
 
 def start():
-    # 获取或创建 QApplication 实例（确保全局唯一）
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv)
     ex = MainWindow()
     ex.show()
-    app.exec_()   # 阻塞直到所有窗口关闭，但不调用 sys.exit
-    mlab.close(all=True)          # 窗口关闭后再清理一次
+    app.exec_()
+    mlab.close(all=True)
 
 if __name__ == "__main__":
     start()

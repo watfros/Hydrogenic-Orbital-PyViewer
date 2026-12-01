@@ -2,9 +2,9 @@ import numpy as np  # Library for working with arrays
 from math import factorial
 pi=np.pi
 a0 = 5.291772108e-11  # Bohr radius
-GRID_2D = 181      # Grid points for 2D figure
-GRID_3D = 168      # Grid points for 3D figure
-R_EXP = 1.65       # Radial range index, Rmax = 5 * n**R_EXP * a0
+GRID_2D = 181      # Grid points for 2D figure, 181
+GRID_3D = 168      # Grid points for 3D figure, 168
+R_EXP = 1.65       # Radial range index,1.65, Rmax = 5 * n**R_EXP * a0
 
 #Calculate Legendre polynomial
 def legendre_polynomial(l,m,x):

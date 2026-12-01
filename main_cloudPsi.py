@@ -1,48 +1,37 @@
 import sys
-import os  # Library for interacting with the operating system
+import os
 os.environ['ETS_TOOLKIT'] = 'qt4'
-#Add code to suppress warnings
 import warnings
 warnings.filterwarnings('ignore')
-#End of code
-from wsgiref.validate import validator
-import matplotlib.pyplot as plts
+
 from mayavi import mlab
-from traits.api import HasTraits, Instance, Range, on_trait_change
-from traitsui.api import View, Item, Group
+from traits.api import HasTraits, Instance, on_trait_change
+from traitsui.api import View, Item
 from mayavi.core.ui.api import MayaviScene, SceneEditor, MlabSceneModel
-from mayavi.core.api import PipelineBase
-from PyQt5.QtWidgets import QSizePolicy
-from matplotlib.backends.backend_qt5agg import FigureCanvasQTAgg as FigureCanvas
-from matplotlib.backends.backend_qt5 import NavigationToolbar2QT as NavigationToolbar
-from matplotlib.figure import Figure
+from PyQt5.QtWidgets import QSizePolicy, QMainWindow, QApplication, QWidget, QVBoxLayout, QGridLayout, QMessageBox
+from PyQt5.QtCore import Qt, QRect, QThread, pyqtSignal
+from PyQt5.QtGui import QIcon, QPixmap, QResizeEvent
+from PyQt5 import QtCore, QtGui, QtWidgets
+from pyface.qt import QtGui, QtCore
 from math import factorial
 import numpy as np
 from calculate_psi import *
-from PyQt5.QtCore import *
-from PyQt5.QtGui import *
-from PyQt5.QtWidgets import *
-from PyQt5.QtWidgets import QMainWindow, QApplication
-from PyQt5 import QtCore, QtGui, QtWidgets
-from pyface.qt import QtGui, QtCore
-from datetime import datetime  # Library for working with dates and times
+from datetime import datetime
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(1280, 720)
-        icon = QtGui.QIcon()
-        icon.addPixmap(QtGui.QPixmap(":/新前缀/ico.png"), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-        MainWindow.setWindowIcon(icon)
-        self.centralwidget = QtWidgets.QWidget(MainWindow)
+        self.centralwidget = QWidget(MainWindow)
         self.centralwidget.setObjectName("centralwidget")
+        MainWindow.setCentralWidget(self.centralwidget)
+
+        # 创建所有控件，不设置固定位置
         self.line = QtWidgets.QFrame(self.centralwidget)
-        self.line.setGeometry(QtCore.QRect(940, 10, 31, 701))
         self.line.setFrameShape(QtWidgets.QFrame.VLine)
         self.line.setFrameShadow(QtWidgets.QFrame.Sunken)
         self.line.setObjectName("line")
-        self.horizontalLayoutWidget_2 = QtWidgets.QWidget(self.centralwidget)
-        self.horizontalLayoutWidget_2.setGeometry(QtCore.QRect(990, 180, 221, 31))
+
+        self.horizontalLayoutWidget_2 = QWidget(self.centralwidget)
         self.horizontalLayoutWidget_2.setObjectName("horizontalLayoutWidget_2")
         self.horizontalLayout_2 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget_2)
         self.horizontalLayout_2.setContentsMargins(0, 0, 0, 0)
@@ -54,8 +43,8 @@ class Ui_MainWindow(object):
         self.lineEdit.setMaximumSize(QtCore.QSize(243, 16777215))
         self.lineEdit.setObjectName("lineEdit")
         self.horizontalLayout_2.addWidget(self.lineEdit)
-        self.horizontalLayoutWidget_3 = QtWidgets.QWidget(self.centralwidget)
-        self.horizontalLayoutWidget_3.setGeometry(QtCore.QRect(990, 240, 221, 31))
+
+        self.horizontalLayoutWidget_3 = QWidget(self.centralwidget)
         self.horizontalLayoutWidget_3.setObjectName("horizontalLayoutWidget_3")
         self.horizontalLayout_3 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget_3)
         self.horizontalLayout_3.setContentsMargins(0, 0, 0, 0)
@@ -67,8 +56,8 @@ class Ui_MainWindow(object):
         self.lineEdit_2.setMaximumSize(QtCore.QSize(243, 16777215))
         self.lineEdit_2.setObjectName("lineEdit_2")
         self.horizontalLayout_3.addWidget(self.lineEdit_2)
-        self.horizontalLayoutWidget_4 = QtWidgets.QWidget(self.centralwidget)
-        self.horizontalLayoutWidget_4.setGeometry(QtCore.QRect(990, 300, 221, 31))
+
+        self.horizontalLayoutWidget_4 = QWidget(self.centralwidget)
         self.horizontalLayoutWidget_4.setObjectName("horizontalLayoutWidget_4")
         self.horizontalLayout_4 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget_4)
         self.horizontalLayout_4.setContentsMargins(0, 0, 0, 0)
@@ -80,11 +69,11 @@ class Ui_MainWindow(object):
         self.lineEdit_3.setMaximumSize(QtCore.QSize(243, 16777215))
         self.lineEdit_3.setObjectName("lineEdit_3")
         self.horizontalLayout_4.addWidget(self.lineEdit_3)
+
         self.pushButton = QtWidgets.QPushButton(self.centralwidget)
-        self.pushButton.setGeometry(QtCore.QRect(990, 440, 221, 41))
         self.pushButton.setObjectName("pushButton")
-        self.horizontalLayoutWidget_5 = QtWidgets.QWidget(self.centralwidget)
-        self.horizontalLayoutWidget_5.setGeometry(QtCore.QRect(990, 360, 221, 32))
+
+        self.horizontalLayoutWidget_5 = QWidget(self.centralwidget)
         self.horizontalLayoutWidget_5.setObjectName("horizontalLayoutWidget_5")
         self.horizontalLayout_5 = QtWidgets.QHBoxLayout(self.horizontalLayoutWidget_5)
         self.horizontalLayout_5.setContentsMargins(0, 0, 0, 0)
@@ -94,16 +83,13 @@ class Ui_MainWindow(object):
         self.label_6.setMaximumSize(QtCore.QSize(90, 30))
         self.label_6.setObjectName("label_6")
         self.horizontalLayout_5.addWidget(self.label_6)
-        self.gridLayoutWidget = QtWidgets.QWidget(self.centralwidget)
-        self.gridLayoutWidget.setGeometry(QtCore.QRect(10, 20, 921, 681))
+
+        # 画布容器
+        self.gridLayoutWidget = QWidget(self.centralwidget)
         self.gridLayoutWidget.setObjectName("gridLayoutWidget")
-        self.gridLayout = QtWidgets.QGridLayout(self.gridLayoutWidget)
+        self.gridLayout = QGridLayout(self.gridLayoutWidget)
         self.gridLayout.setContentsMargins(0, 0, 0, 0)
         self.gridLayout.setObjectName("gridLayout")
-        self.widget = QtWidgets.QWidget(self.centralwidget)
-        self.widget.setGeometry(QtCore.QRect(-310, 20, 521, 16))
-        self.widget.setObjectName("widget")
-        MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
@@ -125,14 +111,7 @@ class RunThread(QThread):
         self.n = n
         self.l = l
         self.m = m
-        # self.plane xyz = planexyz
         self.pi = np.pi
-        #a0 = 5.291772108e-11  # Bohr radius
-        #self.A = np.sqrt(
-        #    ((2 * l + 1) * factorial(l - abs(m))) / (4 * self.pi * factorial(l + abs(m))))  # Normalization constant
-        #self.r = np.linspace(0.0, a0 * (5 * self.n ** 1.65), 181)
-        # self.plt = plt
-        # self.plt.axes.clear()
 
     def run(self):
         mlab.clf(figure=None)
@@ -140,55 +119,35 @@ class RunThread(QThread):
         x, y, z = np.mgrid[-Rmax:Rmax:GRID_3D*1j, -Rmax:Rmax:GRID_3D*1j, -Rmax:Rmax:GRID_3D*1j]
         r, Theta, Phi = cart2sph(x, y, z)
         scalars = calc_psi(r, Theta, Phi, self.n, self.l, self.m)
-        #GRID_3D = 168
-        # print('scalars')
-        # print(scalars)
-        if self.n != 1:  # Set interface except for 1s orbital
+
+        if self.n != 1:
             mlab.contour3d(x, y, z, scalars, contours=[0], opacity=0.2, transparent=True, color=(0.5, 0.5, 0.0))
         sca_aver = np.average(abs(scalars))
         sca_aver = 500 * sca_aver ** 2
 
-        x += (np.random.rand(GRID_3D, GRID_3D, GRID_3D) - 0.5) * a0
-        y += (np.random.rand(GRID_3D, GRID_3D, GRID_3D) - 0.5) * a0
-        z += (np.random.rand(GRID_3D, GRID_3D, GRID_3D) - 0.5) * a0
+        #随机位移点，看起来更真实。
+        shift = a0 * 3
+        x += (np.random.rand(GRID_3D, GRID_3D, GRID_3D) - 0.5) * shift
+        y += (np.random.rand(GRID_3D, GRID_3D, GRID_3D) - 0.5) * shift
+        z += (np.random.rand(GRID_3D, GRID_3D, GRID_3D) - 0.5) * shift
 
-        # Get and display the first time point
         time1 = datetime.now()
-        time1_str = time1.strftime("%H:%M:%S")
-        print(f"Start time: {time1_str}")
-	    
-        ###Original time-consuming code
-        #arr = np.zeros((GRID_3D,GRID_3D,GRID_3D), dtype=bool)
-	    #
-        #for i in range(len(scalars)):
-        #    for j in range(len(scalars[i])):
-        #            for k in range(len(scalars[i][j])):
-        #                if (scalars[i][j][k])**2 < np.random.rand()*sca_aver:
-        #                    arr[i][j][k]=False
-        #                else:
-        #                    arr[i][j][k]=True
-        
-        ###New code, mask the points
+        print(f"Start time: {time1.strftime('%H:%M:%S')}")
+
         rand_sca = np.random.rand(GRID_3D, GRID_3D, GRID_3D)
         arr = np.square(scalars) > sca_aver * rand_sca
-        
-	    # Get and display the second time point
+
         time2 = datetime.now()
-        time2_str = time2.strftime("%H:%M:%S")
-        print(f"End time: {time2_str}")
-        
-        # Calculate and display time difference
-        delta = time2 - time1
-        print(f"Running time: {delta}")
+        print(f"End time: {time2.strftime('%H:%M:%S')}")
+        print(f"Running time: {time2 - time1}")
+
         scalars = scalars[arr]
         x = x[arr]
         y = y[arr]
         z = z[arr]
-        scalars = np.sign(scalars) # scalars = scalars / abs(scalars)
+        scalars = np.sign(scalars)
 
-        mlab.points3d(x, y, z, scalars, mode='point')  # , colormap="blue-red"
-        # mlab.colorbar()
-        # mlab.title('probability density cloud of Psi')
+        mlab.points3d(x, y, z, scalars, mode='point')
         mlab.show()
 
 
@@ -197,20 +156,11 @@ class Visualization(HasTraits):
 
     @on_trait_change('scene.activated')
     def update_plot(self):
-        # This function is called when the view is opened. We don't
-        # populate the scene when the view is not yet open, as some
-        # VTK features require a GLContext.
-        # We can do normal mlab calls on the embedded scene.
-
-        # self.scene.mlab.pipeline.surface(self.scene.mlab.pipeline.open("cylinder.vtk"))
-        # self.scene.mlab.test_mesh()
         pass
 
-    # The layout of the dialog created
     view = View(Item('scene', editor=SceneEditor(scene_class=MayaviScene),
                      height=200, width=300, show_label=False),
-                resizable=True  # We need this to resize with the parent widget
-                )
+                resizable=True)
 
 
 class MayaviQWidget(QtGui.QWidget):
@@ -220,54 +170,113 @@ class MayaviQWidget(QtGui.QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         self.visualization = Visualization()
+        self.visualization.scene.scene.anti_aliasing_frames = 8
         self.ui = self.visualization.edit_traits(parent=self, kind='subpanel').control
         layout.addWidget(self.ui)
         self.ui.setParent(self)
+        self.setMinimumSize(800, 600)
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self, parent=None):
         super(MainWindow, self).__init__(parent)
         self.setupUi(self)
-        # QApplication.setStyle(QStyleFactory.create('Fusion'))
+
+        # 初始窗口大小
+        self.resize(1600, 900)
+
+        # 初始化布局
+        self.update_layout()
+
+        # 占位文本
         self.lineEdit.setPlaceholderText("Positive integer")
         self.lineEdit_2.setPlaceholderText("Non-negative integer")
         self.lineEdit_3.setPlaceholderText("Integer")
+
+        # 创建 Mayavi 画布并放入 gridLayout
         self.cavas = MayaviQWidget()
         self.gridLayout.addWidget(self.cavas)
+
+        # 按钮事件
         self.pushButton.clicked.connect(self.start_counting)
+
+    def resizeEvent(self, event: QResizeEvent):
+        """窗口大小变化时重新布局"""
+        super().resizeEvent(event)
+        self.update_layout()
+
+    def update_layout(self):
+        """根据当前窗口尺寸计算并设置所有控件位置"""
+        width = self.width()
+        height = self.height()
+
+        margin = 10
+        # 右侧面板宽度（与原始一致）
+        panel_width = 221
+        # 右侧面板起始 X，比原来向右偏移 10（即 +10）
+        panel_x = width - panel_width - margin - 10   # 原来计算方式：panel_x = width - panel_width - margin，现加偏右10
+
+        # 画布区域：左侧 margin，右侧留出右侧面板宽度 + 间距
+        canvas_left = margin
+        canvas_top = margin
+        canvas_width = panel_x - margin - 20          # 留出与右侧面板的间距
+        canvas_height = height - margin * 2
+
+        # 确保画布最小尺寸
+        if canvas_width < 400:
+            canvas_width = 400
+        if canvas_height < 400:
+            canvas_height = 400
+
+        # 1. 画布容器
+        self.gridLayoutWidget.setGeometry(QRect(canvas_left, canvas_top, canvas_width, canvas_height))
+        # 让其内部布局拉伸
+        self.gridLayoutWidget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.gridLayout.setColumnStretch(0, 1)
+        self.gridLayout.setRowStretch(0, 1)
+
+        # 2. 竖线（垂直分隔线），放在画布右侧与面板之间
+        line_x = panel_x - 30
+        self.line.setGeometry(QRect(line_x, canvas_top, 31, canvas_height))
+
+        # 3. 右侧输入控件（位置相对 panel_x，垂直坐标保持原偏移）
+        # 保证控件不超出窗口底部
+        control_top = 180
+        self.horizontalLayoutWidget_2.setGeometry(QRect(panel_x, control_top, panel_width, 31))
+        self.horizontalLayoutWidget_3.setGeometry(QRect(panel_x, control_top + 60, panel_width, 31))
+        self.horizontalLayoutWidget_4.setGeometry(QRect(panel_x, control_top + 120, panel_width, 31))
+        self.horizontalLayoutWidget_5.setGeometry(QRect(panel_x, control_top + 180, panel_width, 32))
+        self.pushButton.setGeometry(QRect(panel_x, control_top + 260, panel_width, 41))
 
     def start_counting(self):
         self.validationNLM()
 
     def validationNLM(self):
-        n = 0
-        l = 0
-        m = 0
-        s = True
+        n = l = m = 0
+        ok = True
         try:
             n = int(self.lineEdit.text())
         except:
             self.msg('Prompt: (n) must be an integer')
-            s = False
-        if s == True:
+            ok = False
+        if ok:
             try:
                 l = int(self.lineEdit_2.text())
             except:
                 self.msg('Prompt: (l) must be an integer')
-                s = False
-        if s == True:
+                ok = False
+        if ok:
             try:
                 m = int(self.lineEdit_3.text())
             except:
                 self.msg('Prompt: (m) must be an integer')
-                s = False
-        if s == True:
+                ok = False
+        if ok:
             if n <= 0:
                 self.msg('Prompt: (n) must be greater than 0')
             elif l < 0 or l >= n:
                 self.msg('Prompt: (l) must >= 0 and < n')
-            elif (m > l) or (m < -l):
+            elif m > l or m < -l:
                 self.msg('Prompt: (m) must be in range [-l, l]')
             else:
                 run = RunThread(n, l, m)
@@ -278,14 +287,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 
 def start():
-    # 获取或创建 QApplication 实例（确保全局唯一）
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv)
     ex = MainWindow()
     ex.show()
-    app.exec_()   # 阻塞直到所有窗口关闭，但不调用 sys.exit
-    mlab.close(all=True)          # 窗口关闭后再清理一次
+    app.exec_()
+    mlab.close(all=True)
 
 if __name__ == "__main__":
     start()
